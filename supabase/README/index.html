@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Documentation: Automated Embeddings & Search with Supabase</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- 
+        Chosen Palette: Slate & Sky Blue
+        Application Structure Plan: This is a single-page app with a sticky navigation header for easy traversal. The core of the experience is an interactive system architecture diagram. Clicking a component in the diagram smoothly scrolls the user to the detailed implementation section for that component. SQL and TypeScript code snippets are organized into tabbed interfaces to prevent an overwhelmingly long page and allow focused exploration. This non-linear, visual-first structure is chosen to make the complex, multi-step system more intuitive and digestible than a standard linear document.
+        Visualization & Content Choices: 
+        - Architecture Overview -> Goal: Organize & Understand Flow -> Method: Interactive HTML/CSS Diagram -> Interaction: Click-to-scroll. Justification: A visual flow chart is superior to text for understanding system interactions.
+        - Code Implementation -> Goal: Inform & Allow Reuse -> Method: Tabbed Code Blocks -> Interaction: Tabs for navigation, copy buttons for utility. Justification: Organizes large amounts of related code without cluttering the page.
+        - Troubleshooting Guide -> Goal: Inform -> Method: Accordion List -> Interaction: Click to expand/collapse. Justification: Hides non-essential information by default, improving readability.
+        CONFIRMATION: NO SVG graphics used. NO Mermaid JS used.
+    -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+        }
+        .section-title {
+            @apply text-3xl font-bold text-slate-800 border-b-2 border-slate-200 pb-2 mb-6;
+        }
+        .subsection-title {
+            @apply text-xl font-semibold text-slate-700 mt-6 mb-4;
+        }
+        .code-block {
+            @apply bg-slate-900 text-white p-4 rounded-lg overflow-x-auto relative;
+        }
+        .copy-btn {
+            @apply absolute top-2 right-2 bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold py-1 px-2 rounded transition-colors;
+        }
+        .tab.active {
+            @apply bg-sky-600 text-white;
+        }
+        .tab-content.hidden {
+            display: none;
+        }
+        /* Diagram Styles */
+        .diagram-box {
+            @apply border-2 border-slate-300 bg-white p-4 rounded-lg text-center shadow-md transition-all hover:shadow-xl hover:border-sky-500 hover:-translate-y-1;
+        }
+        .diagram-arrow {
+            @apply relative text-slate-400 font-mono;
+        }
+        .diagram-arrow::after {
+            content: '→';
+            @apply absolute text-2xl -right-6 top-1/2 -translate-y-1/2;
+        }
+        .diagram-arrow-down::after {
+            content: '↓';
+            @apply text-2xl left-1/2 -translate-x-1/2 -bottom-8;
+            right: auto;
+            top: auto;
+        }
+    </style>
+</head>
+<body class="text-slate-600">
+
+    <!-- Header & Navigation -->
+    <header id="header" class="bg-white/80 backdrop-blur-md sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex-shrink-0">
+                    <h1 class="text-xl font-bold text-slate-900">Automated Embeddings System</h1>
+                </div>
+                <nav class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#architecture" class="nav-link text-slate-600 hover:bg-slate-100 hover:text-slate-900 px-3 py-2 rounded-md text-sm font-medium">Architecture</a>
+                        <a href="#setup" class="nav-link text-slate-600 hover:bg-slate-100 hover:text-slate-900 px-3 py-2 rounded-md text-sm font-medium">Setup</a>
+                        <a href="#database" class="nav-link text-slate-600 hover:bg-slate-100 hover:text-slate-900 px-3 py-2 rounded-md text-sm font-medium">Database</a>
+                        <a href="#edge-functions" class="nav-link text-slate-600 hover:bg-slate-100 hover:text-slate-900 px-3 py-2 rounded-md text-sm font-medium">Edge Functions</a>
+                        <a href="#usage" class="nav-link text-slate-600 hover:bg-slate-100 hover:text-slate-900 px-3 py-2 rounded-md text-sm font-medium">Usage</a>
+                        <a href="#monitoring" class="nav-link text-slate-600 hover:bg-slate-100 hover:text-slate-900 px-3 py-2 rounded-md text-sm font-medium">Monitoring</a>
+                    </div>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        
+        <!-- Introduction -->
+        <section class="text-center mb-16">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 mb-4">Automated Embeddings & Semantic Search</h1>
+            <p class="text-lg text-slate-500 max-w-3xl mx-auto">An interactive guide to a production-ready system for automatically generating vector embeddings in Supabase. This architecture is robust, scalable, and resilient, handling both single and bulk data uploads efficiently.</p>
+        </section>
+
+        <!-- Architecture -->
+        <section id="architecture" class="mb-16 scroll-mt-24">
+            <h2 class="section-title">System Architecture</h2>
+            <p class="mb-8">This system uses a queue-based architecture to decouple data insertion from the CPU-intensive work of generating embeddings. Click on any component in the diagram to jump to its implementation details.</p>
+            <div class="bg-slate-100 p-8 rounded-xl border border-slate-200">
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-y-12 md:gap-y-0 md:gap-x-12 items-center text-sm font-semibold">
+                    <a href="#step-3-the-database-triggers" class="diagram-box diagram-arrow"><span>1. Data Insert/Update</span><span class="block text-xs font-normal text-slate-500">A row is created or updated in the `corpus` table.</span></a>
+                    <a href="#step-2-the-queueing-function" class="diagram-box diagram-arrow"><span>2. Trigger & Queue</span><span class="block text-xs font-normal text-slate-500">An `AFTER` trigger fires, calling a function to add a job to the `pgmq` queue.</span></a>
+                    <a href="#step-5-the-cron-job-scheduler" class="diagram-box diagram-arrow"><span>3. Cron Job</span><span class="block text-xs font-normal text-slate-500">A `pg_cron` job runs every 10 seconds.</span></a>
+                    <a href="#step-4-the-queue-processor-function" class="diagram-box diagram-arrow"><span>4. Batch Processing</span><span class="block text-xs font-normal text-slate-500">The cron job calls a function to read a small batch of jobs from the queue.</span></a>
+                    <a href="#the-generate-embeddings-function" class="diagram-box"><span>5. Edge Function</span><span class="block text-xs font-normal text-slate-500">The function calls the Edge Function with the batch. The function then generates embeddings, updates the DB, and deletes the job.</span></a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Prerequisites & Setup -->
+        <section id="setup" class="mb-16 scroll-mt-24">
+            <h2 class="section-title">Prerequisites & Setup</h2>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div>
+                    <h3 class="subsection-title">Required Extensions</h3>
+                    <p class="mb-4">Navigate to `Database > Extensions` in your Supabase Dashboard and ensure the following are enabled.</p>
+                    <ul class="space-y-2">
+                        <li class="flex items-center"><span class="text-sky-500 mr-2">✓</span><code>vector</code></li>
+                        <li class="flex items-center"><span class="text-sky-500 mr-2">✓</span><code>pg_net</code></li>
+                        <li class="flex items-center"><span class="text-sky-500 mr-2">✓</span><code>pgmq</code></li>
+                        <li class="flex items-center"><span class="text-sky-500 mr-2">✓</span><code>pg_cron</code></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="subsection-title">Vault Secret</h3>
+                    <p>Navigate to `Project Settings > Vault` and create a secret with the following details. This is required for the database to securely call the Edge Function.</p>
+                    <div class="mt-4 bg-white p-4 rounded-lg border">
+                        <p><strong>Name:</strong> <code>service_role_key</code></p>
+                        <p><strong>Value:</strong> <span class="text-slate-500 italic">(Paste your project's `service_role` key here)</span></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Database Backend -->
+        <section id="database" class="mb-16 scroll-mt-24">
+            <h2 class="section-title">Implementation: Database Backend</h2>
+            <div class="tabs-container">
+                <div class="border-b border-gray-200">
+                    <nav class="-mb-px flex space-x-4" aria-label="Tabs">
+                        <button class="tab active whitespace-nowrap py-3 px-4 border-b-2 font-medium text-sm" data-tab="db-table">Table</button>
+                        <button class="tab text-slate-500 hover:text-slate-700 whitespace-nowrap py-3 px-4 border-b-2 font-medium text-sm" data-tab="db-queue-func">Queueing Function</button>
+                        <button class="tab text-slate-500 hover:text-slate-700 whitespace-nowrap py-3 px-4 border-b-2 font-medium text-sm" data-tab="db-triggers">Triggers</button>
+                        <button class="tab text-slate-500 hover:text-slate-700 whitespace-nowrap py-3 px-4 border-b-2 font-medium text-sm" data-tab="db-processor-func">Processor Function</button>
+                        <button class="tab text-slate-500 hover:text-slate-700 whitespace-nowrap py-3 px-4 border-b-2 font-medium text-sm" data-tab="db-cron">Cron Job</button>
+                        <button class="tab text-slate-500 hover:text-slate-700 whitespace-nowrap py-3 px-4 border-b-2 font-medium text-sm" data-tab="db-search-func">Search Function</button>
+                        <button class="tab text-slate-500 hover:text-slate-700 whitespace-nowrap py-3 px-4 border-b-2 font-medium text-sm" data-tab="db-delete-func">Deletion Wrapper</button>
+                    </nav>
+                </div>
+                <div class="py-6">
+                    <div class="tab-content" id="db-table">
+                        <p class="mb-4">Define the table to store content, with a `UNIQUE` constraint on `paper_key` to prevent duplicates and a `vector(384)` column for `gte-small` embeddings.</p>
+                        <div class="code-block"><button class="copy-btn">Copy</button><pre><code>CREATE TABLE public.corpus (
+  id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
+  paper_key text UNIQUE,
+  paper_text text,
+  title_x text,
+  title_normalized text,
+  title_y text,
+  author text,
+  year integer,
+  doi text,
+  url text,
+  abstract text,
+  booktitle text,
+  articleno text,
+  numpages integer,
+  keywords text,
+  location text,
+  series text,
+  publisher text,
+  address text,
+  isbn text,
+  pdf_link text,
+  bibtex text,
+  year_url text,
+  embedding public.vector(384),
+  debug_output jsonb,
+  metadata jsonb,
+  CONSTRAINT corpus_pkey PRIMARY KEY (id)
+);</code></pre></div>
+                    </div>
+                    <div class="tab-content hidden" id="db-queue-func">
+                        <p class="mb-4">This function is called by a trigger to add a job to the `pgmq` queue. The `SECURITY DEFINER` clause is critical for granting it the necessary permissions to operate.</p>
+                        <div class="code-block"><button class="copy-btn">Copy</button><pre><code>CREATE OR REPLACE FUNCTION public.queue_embedding_job()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+AS $$
+BEGIN
+  PERFORM pgmq.send(
+    'embedding_jobs',
+    jsonb_build_object(
+      'row_id', NEW.id,
+      'table_name', TG_TABLE_NAME,
+      'schema_name', TG_TABLE_SCHEMA
+    )
+  );
+  RETURN NEW;
+END;
+$$;</code></pre></div>
+                    </div>
+                    <div class="tab-content hidden" id="db-triggers">
+                        <p class="mb-4">These triggers execute the queueing function `AFTER` a row is inserted or specific text columns are updated. Using `AFTER` ensures the `NEW.id` is available.</p>
+                        <div class="code-block"><button class="copy-btn">Copy</button><pre><code>-- Trigger for new rows
+CREATE TRIGGER queue_embedding_on_insert
+  AFTER INSERT ON public.corpus
+  FOR EACH ROW
+  EXECUTE FUNCTION public.queue_embedding_job();
+
+-- Trigger for updated rows
+CREATE TRIGGER queue_embedding_on_update
+  AFTER UPDATE OF title_y, abstract, keywords, booktitle ON public.corpus
+  FOR EACH ROW
+  EXECUTE FUNCTION public.queue_embedding_job();</code></pre></div>
+                    </div>
+                    <div class="tab-content hidden" id="db-processor-func">
+                         <p class="mb-4">This function is run by `pg_cron`. It reads a small batch of jobs from the queue (here, size 1) and makes a "fire-and-forget" call to the Edge Function.</p>
+                        <div class="code-block"><button class="copy-btn">Copy</button><pre><code>CREATE OR REPLACE FUNCTION public.process_embedding_queue()
+RETURNS void
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  job RECORD;
+  jobs_batch JSONB[] := ARRAY[]::JSONB[];
+  service_key TEXT;
+BEGIN
+  SELECT decrypted_secret INTO service_key FROM vault.decrypted_secrets WHERE name = 'service_role_key';
+  IF service_key IS NULL THEN
+    RAISE EXCEPTION 'service_role_key not found in vault';
+  END IF;
+
+  FOR job IN
+    SELECT msg_id, read_ct, enqueued_at, vt, message
+    FROM pgmq.read('embedding_jobs', 30, 1) -- visibility_timeout: 30s, batch_size: 1
+  LOOP
+    jobs_batch := array_append(jobs_batch, job.message || jsonb_build_object('msg_id', job.msg_id));
+  END LOOP;
+
+  IF array_length(jobs_batch, 1) > 0 THEN
+    PERFORM net.http_post(
+      url := 'https://sggjzinndcgduwbosfcw.supabase.co/functions/v1/generate-embeddings',
+      headers := jsonb_build_object('Content-Type', 'application/json', 'Authorization', 'Bearer ' || service_key),
+      body := jsonb_build_object('jobs', jobs_batch)
+    );
+  END IF;
+END;
+$$;</code></pre></div>
+                    </div>
+                    <div class="tab-content hidden" id="db-cron">
+                        <p class="mb-4">This command schedules the `process_embedding_queue` function to run every 10 seconds, creating a steady, reliable processing loop.</p>
+                        <div class="code-block"><button class="copy-btn">Copy</button><pre><code>SELECT cron.schedule(
+  'process-embedding-queue-job',
+  '10 seconds',
+  'SELECT public.process_embedding_queue()'
+);</code></pre></div>
+                    </div>
+                    <div class="tab-content hidden" id="db-search-func">
+                        <p class="mb-4">This function contains the core vector search logic, calculating cosine similarity (`<=>`) between a query embedding and the stored embeddings.</p>
+                        <div class="code-block"><button class="copy-btn">Copy</button><pre><code>CREATE OR REPLACE FUNCTION match_corpus_articles (
+  query_embedding vector(384),
+  match_threshold float,
+  match_count int
+)
+RETURNS TABLE (
+  id bigint,
+  paper_key text,
+  title_y text,
+  abstract text,
+  keywords text,
+  booktitle text,
+  similarity float
+)
+LANGUAGE sql STABLE
+AS $$
+  SELECT
+    corpus.id,
+    corpus.paper_key,
+    corpus.title_y,
+    corpus.abstract,
+    corpus.keywords,
+    corpus.booktitle,
+    1 - (corpus.embedding <=> query_embedding) as similarity
+  FROM
+    corpus
+  WHERE 1 - (corpus.embedding <=> query_embedding) > match_threshold
+  ORDER BY
+    similarity DESC
+  LIMIT
+    match_count;
+$$;</code></pre></div>
+                    </div>
+                    <div class="tab-content hidden" id="db-delete-func">
+                        <p class="mb-4">This secure "wrapper" function allows the Edge Function to delete a completed job from the queue. It's needed because Edge Functions can only call functions in the `public` schema.</p>
+                        <div class="code-block"><button class="copy-btn">Copy</button><pre><code>CREATE OR REPLACE FUNCTION public.delete_embedding_job(msg_id_to_delete BIGINT)
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+AS $$
+BEGIN
+  RETURN pgmq.delete('embedding_jobs', msg_id_to_delete);
+END;
+$$;</code></pre></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Edge Functions -->
+        <section id="edge-functions" class="mb-16 scroll-mt-24">
+            <h2 class="section-title">Implementation: Edge Functions</h2>
+            <div class="tabs-container">
+                <div class="border-b border-gray-200">
+                    <nav class="-mb-px flex space-x-4" aria-label="Tabs">
+                        <button class="tab active whitespace-nowrap py-3 px-4 border-b-2 font-medium text-sm" data-tab="ef-generate">generate-embeddings</button>
+                        <button class="tab text-slate-500 hover:text-slate-700 whitespace-nowrap py-3 px-4 border-b-2 font-medium text-sm" data-tab="ef-search">semantic-search</button>
+                    </nav>
+                </div>
+                <div class="py-6">
+                    <div class="tab-content" id="ef-generate">
+                        <p class="mb-4">Path: <code>supabase/functions/generate-embeddings/index.ts</code><br>This function processes batches of jobs from the queue, generates embeddings using `transformers.js`, updates the database, and deletes the job.</p>
+                        <div class="code-block"><button class="copy-btn">Copy</button><pre><code class="language-typescript">import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
+import { createClient } from 'jsr:@supabase/supabase-js@2'
+import { env, pipeline } from 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.1'
+
+// Configure the environment for the Deno runtime
+env.useBrowserCache = false;
+env.allowLocalModels = false;
+
+// Initialize the Supabase admin client
+const supabaseAdmin = createClient(
+  Deno.env.get('SUPABASE_URL')!,
+  Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+);
+
+// Initialize the model pipeline at the top level for reuse ("warm" functions)
+const extractor = await pipeline('feature-extraction', 'Supabase/gte-small');
+
+// Helper function to process a single job from the batch
+async function processJob(job) {
+  const { row_id, table_name, msg_id } = job;
+  // ... (Full function logic from README)
+}
+
+// The main server handler
+Deno.serve(async (req) => {
+  const { jobs } = await req.json();
+  // ... (Full server logic from README)
+});</code></pre></div>
+                    </div>
+                     <div class="tab-content hidden" id="ef-search">
+                        <p class="mb-4">Path: <code>supabase/functions/semantic-search/index.ts</code><br>This function provides the public API endpoint for searching. It embeds the user's query and calls the database search function.</p>
+                        <div class="code-block"><button class="copy-btn">Copy</button><pre><code class="language-typescript">import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
+import { createClient } from 'jsr:@supabase/supabase-js@2'
+import { env, pipeline } from 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.1'
+
+// Configure the environment for the Deno runtime
+env.useBrowserCache = false;
+env.allowLocalModels = false;
+
+// Initialize the Supabase client
+const supabase = createClient(
+  Deno.env.get('SUPABASE_URL')!,
+  Deno.env.get('SUPABASE_ANON_KEY')!,
+  { global: { headers: { Authorization: `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!}` } } }
+);
+
+// Create a singleton instance of the pipeline for performance
+const extractor = await pipeline('feature-extraction', 'Supabase/gte-small');
+
+Deno.serve(async (req) => {
+  const { query, match_count } = await req.json();
+  // ... (Full server logic from README)
+});</code></pre></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Usage -->
+        <section id="usage" class="mb-16 scroll-mt-24">
+            <h2 class="section-title">Usage & Scripts</h2>
+            <div class="tabs-container">
+                 <div class="border-b border-gray-200">
+                    <nav class="-mb-px flex space-x-4" aria-label="Tabs">
+                        <button class="tab active whitespace-nowrap py-3 px-4 border-b-2 font-medium text-sm" data-tab="usage-ingest">Data Ingestion</button>
+                        <button class="tab text-slate-500 hover:text-slate-700 whitespace-nowrap py-3 px-4 border-b-2 font-medium text-sm" data-tab="usage-search">Semantic Search</button>
+                    </nav>
+                </div>
+                <div class="py-6">
+                    <div class="tab-content" id="usage-ingest">
+                         <p class="mb-4">A Python script can be used to bulk-upload your data. Using `upsert` with the `on_conflict` parameter on your `UNIQUE` key (`paper_key`) is the best way to handle initial uploads and subsequent updates.</p>
+                         <p class="italic text-slate-500">Note: The full Python ingestion script would be shown here.</p>
+                    </div>
+                    <div class="tab-content hidden" id="usage-search">
+                         <p class="mb-4">This Python script demonstrates how to call your `semantic-search` endpoint. It uses the project's `anon` key for public access.</p>
+                        <div class="code-block"><button class="copy-btn">Copy</button><pre><code class="language-python">import json
+import os
+from supabase import create_client, Client
+
+SUPABASE_URL = os.environ.get("SUPA_URL", "https://sggjzinndcgduwbosfcw.supabase.co")
+SUPABASE_KEY = os.environ.get("SUPA_KEY", "YOUR_ANON_KEY")
+
+supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
+
+def semantic_search(query: str, match_count: int = 5):
+    print(f"\\n🚀 Performing semantic search for: '{query}'...")
+    try:
+        response_bytes = supabase.functions.invoke(
+            "semantic-search",
+            invoke_options={'body': {'query': query, 'match_count': match_count}}
+        )
+        response_data = json.loads(response_bytes.decode('utf-8'))
+        
+        if isinstance(response_data, dict) and 'error' in response_data:
+            print(f"❌ Edge function returned an error: {response_data.get('errorMessage')}")
+            return None
+
+        print(f"✅ Found {len(response_data)} potential matches.")
+        return response_data
+        
+    except Exception as e:
+        print(f"❌ An unexpected error occurred: {e}")
+        return None
+
+# --- Example Usage ---
+if __name__ == "__main__":
+    search_results = semantic_search(query="latest advancements in AI", match_count=5)
+    if search_results:
+        print("\\n--- Top Search Results ---")
+        # (Add display logic here)</code></pre></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Monitoring -->
+        <section id="monitoring" class="mb-16 scroll-mt-24">
+             <h2 class="section-title">Monitoring & Troubleshooting</h2>
+             <div class="space-y-4">
+                <div class="accordion-item">
+                    <button class="accordion-header flex justify-between items-center w-full text-left text-lg font-semibold text-slate-800 p-4 bg-white rounded-lg border shadow-sm hover:bg-slate-50">
+                        <span>How do I check the queue status?</span>
+                        <span class="accordion-icon transform transition-transform">▼</span>
+                    </button>
+                    <div class="accordion-content hidden p-4 bg-white border-t-0 border rounded-b-lg">
+                        <p class="mb-4">To see how many jobs are waiting to be processed, run the following SQL query. A decreasing `queue_length` indicates a healthy system.</p>
+                        <div class="code-block"><button class="copy-btn">Copy</button><pre><code>SELECT * FROM pgmq.metrics('embedding_jobs');</code></pre></div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <button class="accordion-header flex justify-between items-center w-full text-left text-lg font-semibold text-slate-800 p-4 bg-white rounded-lg border shadow-sm hover:bg-slate-50">
+                        <span>What if I see "CPU Time exceeded" or `546` errors?</span>
+                         <span class="accordion-icon transform transition-transform">▼</span>
+                    </button>
+                    <div class="accordion-content hidden p-4 bg-white border-t-0 border rounded-b-lg">
+                        <p>This means your batch size is too large for your Supabase tier's resources. The safest batch size is `1`. You can edit the `process_embedding_queue` function to change the batch size parameter in the `pgmq.read()` call.</p>
+                    </div>
+                </div>
+                 <div class="accordion-item">
+                    <button class="accordion-header flex justify-between items-center w-full text-left text-lg font-semibold text-slate-800 p-4 bg-white rounded-lg border shadow-sm hover:bg-slate-50">
+                        <span>What if the queue is empty but embeddings are missing?</span>
+                         <span class="accordion-icon transform transition-transform">▼</span>
+                    </button>
+                    <div class="accordion-content hidden p-4 bg-white border-t-0 border rounded-b-lg">
+                        <p class="mb-4">This means no jobs are being created. Ensure your `INSERT` and `UPDATE` triggers exist and that your `queue_embedding_job` function has `SECURITY DEFINER`. To re-queue all existing items, run this "dummy update":</p>
+                        <div class="code-block"><button class="copy-btn">Copy</button><pre><code>UPDATE public.corpus SET title_y = title_y || '' WHERE embedding IS NULL;</code></pre></div>
+                    </div>
+                </div>
+             </div>
+        </section>
+
+    </main>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Smooth scrolling for nav links
+            document.querySelectorAll('a.nav-link').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    if(targetElement) {
+                        targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            });
+
+            // Tabs functionality
+            const allTabsContainers = document.querySelectorAll('.tabs-container');
+            allTabsContainers.forEach(container => {
+                const tabs = container.querySelectorAll('.tab');
+                const tabContents = container.querySelectorAll('.tab-content');
+
+                tabs.forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        tabs.forEach(t => t.classList.remove('active'));
+                        tab.classList.add('active');
+                        
+                        const targetId = tab.dataset.tab;
+                        tabContents.forEach(content => {
+                            if (content.id === targetId) {
+                                content.classList.remove('hidden');
+                            } else {
+                                content.classList.add('hidden');
+                            }
+                        });
+                    });
+                });
+            });
+
+            // Copy to clipboard functionality
+            document.querySelectorAll('.copy-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    const codeBlock = button.nextElementSibling;
+                    const textToCopy = codeBlock.textContent;
+                    
+                    // Using a temporary textarea element for execCommand
+                    const textArea = document.createElement('textarea');
+                    textArea.value = textToCopy;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    try {
+                        document.execCommand('copy');
+                        button.textContent = 'Copied!';
+                        setTimeout(() => {
+                            button.textContent = 'Copy';
+                        }, 2000);
+                    } catch (err) {
+                        console.error('Failed to copy text: ', err);
+                        button.textContent = 'Error';
+                    }
+                    document.body.removeChild(textArea);
+                });
+            });
+
+            // Accordion functionality
+            document.querySelectorAll('.accordion-header').forEach(header => {
+                header.addEventListener('click', () => {
+                    const content = header.nextElementSibling;
+                    const icon = header.querySelector('.accordion-icon');
+                    const isExpanded = content.classList.toggle('hidden');
+                    icon.style.transform = isExpanded ? 'rotate(0deg)' : 'rotate(180deg)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

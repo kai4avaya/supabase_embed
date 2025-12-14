@@ -1,0 +1,4 @@
+# Environments
+.env
+supabase/.env
+*.pem
